@@ -1056,12 +1056,7 @@ def load_from_env(config: AppConfig) -> AppConfig:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    """The command-line parser, generated from ``SETTINGS``.
-
-    Every long option added here also belongs in
-    ``remote_catalog.LONG_OPTIONS``, which resolves abbreviations before this
-    parser is imported; a test compares the two.
-    """
+    """The command-line parser, generated from ``SETTINGS``."""
     parser = argparse.ArgumentParser(
         description="LinkedIn MCP Server - A Model Context Protocol server for LinkedIn integration"
     )

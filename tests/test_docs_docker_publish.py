@@ -21,7 +21,7 @@ from pathlib import Path
 import pytest
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
-_README = _REPO_ROOT / "README.md"
+_README = _REPO_ROOT / "docs" / "UPSTREAM_README.md"
 
 # The published port, as `docker run` takes it. A bare `-p 8080:8080` publishes
 # on every interface; the address in front restricts it to this machine.
@@ -91,7 +91,7 @@ def test_documented_http_command_still_binds_the_wildcard(block: str):
     )
 
 
-@pytest.mark.parametrize("path", ["README.md", "docs/docker-hub.md"])
+@pytest.mark.parametrize("path", ["docs/UPSTREAM_README.md", "docs/docker-hub.md"])
 def test_exposure_tradeoff_is_explained_not_just_shown(path: str):
     """A reader who changes the command should know what they are giving up."""
     text = (_REPO_ROOT / path).read_text(encoding="utf-8")

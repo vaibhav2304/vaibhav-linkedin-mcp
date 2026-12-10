@@ -30,9 +30,9 @@ from linkedin_mcp_server.session_state import (
     runtime_storage_state_path,
 )
 
-ISSUE_URL = "https://github.com/stickerdaniel/linkedin-mcp-server/issues/new/choose"
+ISSUE_URL = "https://github.com/vaibhav2304/vaibhav-linkedin-mcp/issues/new/choose"
 PACKET_SKILL_URL = (
-    "https://github.com/stickerdaniel/linkedin-mcp-server/blob/main/"
+    "https://github.com/vaibhav2304/vaibhav-linkedin-mcp/blob/main/"
     ".agents/skills/issue-packet/SKILL.md"
 )
 ISSUE_TITLE_PREFIX = "[BUG]"
@@ -303,4 +303,4 @@ def _issue_search_query(payload: dict[str, Any]) -> str:
     else:
         section = payload.get("section_name") or "read failure"
         summary = f'"{section}"'
-    return f"repo:stickerdaniel/linkedin-mcp-server is:issue is:open {summary}"
+    return f"repo:vaibhav2304/vaibhav-linkedin-mcp is:issue is:open {summary}"

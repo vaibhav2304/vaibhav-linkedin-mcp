@@ -36,7 +36,13 @@ def _assert_mcp_contract(mcp: dict[str, Any]) -> None:
     assert set(mcp["mcpServers"]) == {"linkedin"}
     server = mcp["mcpServers"]["linkedin"]
     assert server["command"] == "uvx"
-    assert server["args"] == ["mcp-server-linkedin@latest", "--transport", "stdio"]
+    assert server["args"] == [
+        "--from",
+        "git+ssh://git@github.com/vaibhav2304/vaibhav-linkedin-mcp",
+        "vaibhav-linkedin-mcp",
+        "--transport",
+        "stdio",
+    ]
     assert server["env"] == {"UV_HTTP_TIMEOUT": "300"}
     assert "enabled" not in json.dumps(mcp)
 

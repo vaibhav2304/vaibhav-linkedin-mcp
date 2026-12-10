@@ -3,7 +3,9 @@
     "linkedin": {
       "command": "uvx",
       "args": [
-        "mcp-server-linkedin@latest",
+        "--from",
+        "git+ssh://git@github.com/vaibhav2304/vaibhav-linkedin-mcp",
+        "vaibhav-linkedin-mcp",
         "--transport",
         "stdio"
       ],

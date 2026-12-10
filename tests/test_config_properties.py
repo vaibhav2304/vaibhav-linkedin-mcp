@@ -12,7 +12,7 @@ from unittest.mock import patch
 import pytest
 from hypothesis import example, given, strategies as st
 
-from linkedin_mcp_server import debug_trace, remote_catalog, update_check
+from linkedin_mcp_server import debug_trace, update_check
 from linkedin_mcp_server.browser_import.discovery import SUPPORTED_BROWSERS
 from linkedin_mcp_server.config import loaders
 from linkedin_mcp_server.config.schema import (
@@ -323,12 +323,6 @@ def _update_check_runs(raw: str) -> object:
         return not update_check._check_disabled()
 
 
-def _catalog_sees_an_import(config: AppConfig, raw: str) -> object:
-    if remote_catalog.launch_serves([], {_Keys.IMPORT_FROM_BROWSER: raw}):
-        return _SERVES
-    return config.server.import_from_browser
-
-
 _LOG_LEVEL = _field("server", "log_level")
 _TRANSPORT = _field("server", "transport")
 _IMPORT = _field("server", "import_from_browser")
@@ -347,9 +341,6 @@ CHOICE_PATHS: dict[str, dict[str, Reading]] = {
             _Keys.IMPORT_FROM_BROWSER, _IMPORT
         ),
         "--import-from-browser": _through_option("--import-from-browser", _IMPORT),
-        "remote_catalog.launch_serves": _through_variable(
-            _Keys.IMPORT_FROM_BROWSER, _catalog_sees_an_import
-        ),
     },
     _Keys.HEADLESS: {
         _Keys.HEADLESS: _through_variable(
@@ -372,12 +363,6 @@ CHOICE_PATHS: dict[str, dict[str, Reading]] = {
         _Keys.DAEMON_ENABLED: _through_variable(
             _Keys.DAEMON_ENABLED, _field("server", "daemon_enabled")
         ),
-        "remote_catalog.launch_serves": _where_used(
-            _Keys.DAEMON_ENABLED,
-            lambda raw: (
-                not remote_catalog.launch_serves([], {_Keys.DAEMON_ENABLED: raw})
-            ),
-        ),
     },
     _Keys.LINKEDIN_TRACE_MODE: {
         _Keys.LINKEDIN_TRACE_MODE: _through_variable(
@@ -393,14 +378,6 @@ CHOICE_PATHS: dict[str, dict[str, Reading]] = {
         ),
         "update_check": _where_used(
             _Keys.LINKEDIN_MCP_CHECK_FOR_UPDATES, _update_check_runs
-        ),
-        "remote_catalog.opted_out": _where_used(
-            _Keys.LINKEDIN_MCP_CHECK_FOR_UPDATES,
-            lambda raw: (
-                not remote_catalog.opted_out(
-                    {_Keys.LINKEDIN_MCP_CHECK_FOR_UPDATES: raw}
-                )
-            ),
         ),
     },
 }

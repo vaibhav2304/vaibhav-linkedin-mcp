@@ -37,7 +37,6 @@ pytestmark = [
 _LAUNCHER = Path(__file__).parent / "helpers" / "login_relay_server.py"
 _VIEW = "linkedin.dev/login-view"
 _GATE_KEYS = (
-    "LINKEDIN_MCP_REMOTE_TOOLS",
     "LINKEDIN_MCP_CHECK_FOR_UPDATES",
     "LINKEDIN_MCP_RUNTIME",
     "DAEMON_ENABLED",
@@ -65,7 +64,6 @@ def _server(root: Path) -> StdioTransport:
         CHROME_PATH=sys.executable,
         AUTO_IMPORT_FROM_BROWSER="false",
         LINKEDIN_MCP_RUNTIME="docker",
-        LINKEDIN_MCP_REMOTE_TOOLS="off",
         LINKEDIN_MCP_CHECK_FOR_UPDATES="false",
         LOGIN_RELAY_TEST_EVENTS=str(root / "events.jsonl"),
         LOGIN_RELAY_TEST_FINISH=str(root / "finish"),

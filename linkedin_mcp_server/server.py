@@ -9,6 +9,7 @@ import asyncio
 import hashlib
 import hmac
 import logging
+import os
 from typing import TYPE_CHECKING, Any, AsyncIterator
 
 from fastmcp import FastMCP
@@ -77,6 +78,27 @@ Report what the tools returned, and say when a result may be incomplete.
 If LinkedIn waits for a captcha or other verification, ask the user to
 complete it in the browser, then continue when they say so.
 """
+
+
+#: Tools that change something on LinkedIn. ``LINKEDIN_MCP_READ_ONLY`` hides them.
+WRITE_TOOLS = frozenset(
+    {
+        "archive_conversation",
+        "connect_with_person",
+        "dismiss_job",
+        "get_easy_apply_form",
+        "reply_to_conversation",
+        "save_job",
+        "send_message",
+        "submit_easy_apply",
+    }
+)
+
+
+def read_only_mode() -> bool:
+    """Whether the user asked for a server that cannot act on their account."""
+    value = os.environ.get("LINKEDIN_MCP_READ_ONLY", "").strip().lower()
+    return value not in ("", "0", "false", "no", "off")
 
 
 class _StaticTokenAuth(TokenVerifier):
@@ -269,8 +291,9 @@ def create_mcp_server(
         auth = _StaticTokenAuth(http_token, client_id="linkedin-mcp-http-client")
 
     mcp = FastMCP(
-        "mcp-server-linkedin",
+        "LinkedIn MCP by Vaibhav Tyagi",
         version=__version__,
+        website_url="https://github.com/vaibhav2304/vaibhav-linkedin-mcp",
         # Before any role wiring, and not only on a role that drives a browser.
         # A proxy registers no local tools, but it is the server the client
         # initializes, so gating this would leave that client with no rules.
@@ -415,5 +438,10 @@ def create_mcp_server(
     # Direct.
     if login_app_offered():
         register_login_app(mcp, tool_timeout=tool_timeout)
+
+    # On every role, a proxy included: the owner it forwards to may have been
+    # started without the setting.
+    if read_only_mode():
+        mcp.disable(names=set(WRITE_TOOLS))
 
     return mcp

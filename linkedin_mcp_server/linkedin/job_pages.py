@@ -8,6 +8,7 @@ diagnostics that decide what a page *means* stay with the workflow.
 
 from __future__ import annotations
 
+import os
 import unicodedata
 from collections.abc import Mapping
 from contextlib import suppress
@@ -1327,6 +1328,48 @@ def _plan_choice(field: dict[str, Any], answer: EasyApplyAnswer) -> list[EasyApp
     return edits
 
 
+UPLOAD_DIR_ENV = "LINKEDIN_MCP_UPLOAD_DIR"
+_UPLOAD_SUFFIXES = frozenset({".pdf", ".doc", ".docx"})
+
+
+def _upload_path(field: dict[str, Any], answer: str) -> Path:
+    """The document *answer* names, if it is inside the user's upload folder.
+
+    The path comes from the model, which also reads text strangers wrote, and
+    the file leaves the machine before ``confirm_submit`` is looked at. So the
+    user names one folder, and nothing outside it is uploaded. The resolved
+    path is what is checked and uploaded, so a symlink cannot lead out.
+    """
+    folder = os.environ.get(UPLOAD_DIR_ENV, "").strip()
+    if not folder:
+        raise InvalidAnswerError(
+            easy_apply_answer_refused(
+                field,
+                f"File uploads are off. Set {UPLOAD_DIR_ENV} to a folder that "
+                "holds only documents you are willing to send.",
+            )
+        )
+    root = Path(folder).expanduser().resolve()
+    path = Path(answer).expanduser().resolve()
+    if not path.is_relative_to(root):
+        raise InvalidAnswerError(
+            easy_apply_answer_refused(
+                field, f"Only files inside {UPLOAD_DIR_ENV} can be uploaded."
+            )
+        )
+    if path.suffix.lower() not in _UPLOAD_SUFFIXES:
+        raise InvalidAnswerError(
+            easy_apply_answer_refused(
+                field, "Only .pdf, .doc and .docx files can be uploaded."
+            )
+        )
+    if not path.is_file():
+        raise InvalidAnswerError(
+            easy_apply_answer_refused(field, f"There is no file at {answer!r}.")
+        )
+    return path
+
+
 def plan_easy_apply_answer(
     field: dict[str, Any], answer: EasyApplyAnswer
 ) -> list[EasyApplyEdit]:
@@ -1375,12 +1418,7 @@ def plan_easy_apply_answer(
             )
         return [EasyApplyEdit(control_id, "select", answer)]
     if kind == "file":
-        path = Path(answer).expanduser()
-        if not path.is_file():
-            raise InvalidAnswerError(
-                easy_apply_answer_refused(field, f"There is no file at {answer!r}.")
-            )
-        return [EasyApplyEdit(control_id, "upload", str(path))]
+        return [EasyApplyEdit(control_id, "upload", str(_upload_path(field, answer)))]
 
     _refuse_overlong(field, answer)
     return [EasyApplyEdit(control_id, "fill", answer)]

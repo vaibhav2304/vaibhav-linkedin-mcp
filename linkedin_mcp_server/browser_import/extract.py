@@ -94,6 +94,12 @@ class LinkedInCookie:
         }
 
 
+def _is_linkedin_host(host_key: str) -> bool:
+    """Whether a cookie's host is linkedin.com or one of its subdomains."""
+    host = host_key.lower().lstrip(".")
+    return host == "linkedin.com" or host.endswith(".linkedin.com")
+
+
 def _derive_cbc_key(password: bytes, *, iterations: int) -> bytes:
     """PBKDF2-HMAC-SHA1(password, salt='saltysalt', iterations, dklen=16).
 
@@ -434,8 +440,7 @@ def extract_linkedin_cookies(profile: BrowserProfile) -> list[LinkedInCookie]:
     read-only (``mode=ro``, not ``immutable``, so the copied WAL is applied and a
     just-issued ``li_at`` still in the WAL is visible), reads ``meta.version`` and
     the secure/httponly columns,
-    filters ``host_key`` in Python with the repo's ``"linkedin.com" in host_key``
-    convention (no SQL ``LIKE`` interpolation), and decrypts each value.
+    filters ``host_key`` in Python with ``_is_linkedin_host`` (no SQL ``LIKE`` interpolation), and decrypts each value.
     Skip-and-warn (by count) on :class:`V20EncryptedError` and on wrong-key
     ``SHA256(host_key)`` mismatch. Returns the FULL LinkedIn cookie set.
 
@@ -465,7 +470,7 @@ def extract_linkedin_cookies(profile: BrowserProfile) -> list[LinkedInCookie]:
 
         for row in rows:
             host_key = row["host_key"] or ""
-            if "linkedin.com" not in host_key:
+            if not _is_linkedin_host(host_key):
                 continue
             blob = row["encrypted_value"] or b""
             plaintext_value = row["value"] or ""
@@ -561,7 +566,7 @@ def read_li_at_meta(profile: BrowserProfile) -> LiAtMeta | None:
 
     for row in rows:
         host_key = row["host_key"] or ""
-        if "linkedin.com" not in host_key or row["name"] != "li_at":
+        if not _is_linkedin_host(host_key) or row["name"] != "li_at":
             continue
         app_bound = not row["value"] and (row["encrypted_value"] or b"")[:3] == b"v20"
         return LiAtMeta(

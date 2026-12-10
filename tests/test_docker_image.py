@@ -154,7 +154,7 @@ _DOCKERFILE = (_REPO_ROOT / "Dockerfile").read_text(encoding="utf-8")
 _DOCKERFILE_INSTRUCTIONS = _logical_lines(_DOCKERFILE)
 _ENTRYPOINT_PATH = _REPO_ROOT / "scripts/docker-entrypoint.sh"
 _ENTRYPOINT = _ENTRYPOINT_PATH.read_text(encoding="utf-8")
-_README = (_REPO_ROOT / "README.md").read_text(encoding="utf-8")
+_README = (_REPO_ROOT / "docs" / "UPSTREAM_README.md").read_text(encoding="utf-8")
 _DOCKER_GUIDE = (_REPO_ROOT / "docs" / "docker-hub.md").read_text(encoding="utf-8")
 _BUILD_CONSTRAINTS_PATH = _REPO_ROOT / "requirements/build-constraints.txt"
 _PYPROJECT_PATH = _REPO_ROOT / "pyproject.toml"

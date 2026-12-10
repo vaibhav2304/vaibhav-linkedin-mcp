@@ -1,8 +1,8 @@
 {
   "name": "linkedin-mcp-server",
   "owner": {
-    "name": "Daniel Sticker",
-    "url": "https://daniel.sticker.name/"
+    "name": "Vaibhav Tyagi",
+    "url": "https://github.com/vaibhav2304"
   },
   "metadata": {
     "description": "The LinkedIn MCP Server plugin: a local, browser-backed MCP server and its skill."
