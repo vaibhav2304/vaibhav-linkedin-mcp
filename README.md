@@ -186,4 +186,4 @@ uv run pytest -q -n auto --ignore=tests/differential
 
 ## License
 
-[Apache-2.0](LICENSE). Original work copyright 2025-2026 Daniel Sticker; changes copyright 2026 Vaibhav Tyagi. See [NOTICE](NOTICE).
+[Apache-2.0](LICENSE). Copyright 2026 Vaibhav Tyagi. See [NOTICE](NOTICE).
