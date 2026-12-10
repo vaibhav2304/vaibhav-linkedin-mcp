@@ -11,7 +11,9 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
+    env:
+      FASTMCP_MCP_CAMELCASE_COMPAT: "false"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -23,4 +25,21 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run ty check linkedin_mcp_server
-      - run: uv run pytest -q -n auto --ignore=tests/differential
+      # The browser tests fail rather than skip in CI without Chromium.
+      - name: Install the browser
+        run: uv run patchright install --with-deps chromium --no-shell
+      # Some of them open a visible window, which needs a display.
+      - name: Start a display
+        run: |
+          Xvfb :99 -screen 0 1920x1080x24 -nolisten tcp >/tmp/xvfb.log 2>&1 &
+          for _ in $(seq 1 100); do
+            if [ -S /tmp/.X11-unix/X99 ]; then exit 0; fi
+            sleep 0.1
+          done
+          cat /tmp/xvfb.log >&2
+          exit 1
+      # loadgroup keeps the tests that launch Chromium on one worker.
+      - name: Run tests
+        env:
+          DISPLAY: ":99"
+        run: uv run pytest -q -n auto --dist loadgroup --ignore=tests/differential
